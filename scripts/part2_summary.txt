@@ -1,0 +1,68 @@
+==============================================================
+PART 2 SUMMARY — Data Pipeline
+Date: 2026-04-16
+==============================================================
+
+CURATED DATASET
+  Total clips: 8,000
+  Total duration: 18.86 hours
+  Unique speakers: 361
+  Raw samples scanned: 11,426 (out of 256,618)
+  Filter pass rate: ~70% (most rejections from duration/speaker cap)
+  Avg clip duration: 8.49s
+
+DISTRICT/DIALECT COVERAGE (13 districts)
+  Shimoga:         1,671 clips
+  Kolar:           1,183 clips
+  Tumkur:          1,096 clips
+  Chitradurga:       952 clips
+  Davanagere:        913 clips
+  Chikkaballapur:    652 clips
+  Bidar:             552 clips
+  Bangalore Rural:   393 clips
+  Mysore:            160 clips
+  Bangalore Urban:   153 clips
+  Chamarajanagar:    136 clips
+  Udupi:              90 clips
+  Mandya:             49 clips
+
+GENDER DISTRIBUTION
+  Female: 4,960 (62%)
+  Male:   3,040 (38%)
+
+QUALITY FILTERS APPLIED
+  Duration: 3.0 - 15.0 seconds
+  SNR >= 35 dB
+  C50 >= 35 dB
+  CER < 0.15 (parsed from 'tensor(X.XX)' string format)
+  Normalized text must be non-empty
+  Max 50 clips per speaker
+
+ON-DISK FORMAT
+  ./kannada_tts/data/audio/           8,000 WAV files (24kHz, 16-bit mono, peak-normalized to 0.95)
+  ./kannada_tts/data/reference_clips/ 361 WAV files (one per speaker, highest SNR clip)
+  ./kannada_tts/data/metadata.jsonl   8,000 lines with: file_path, text, speaker_id, district, gender, age_group, duration, original_snr, original_c50
+  ./kannada_tts/data/stats.json       Aggregate statistics
+
+DECISIONS MADE
+  - Shard-by-shard processing: download one parquet shard (~440MB), extract qualifying rows,
+    delete shard immediately. Avoids holding full dataset in memory or on disk.
+  - CER field stored as 'tensor(0.0208)' strings in parquet — parsed by stripping tensor() wrapper
+  - NaN CER values rejected (float NaN fails comparison)
+  - Resampled from 48kHz to 24kHz using librosa (matches IndicF5 output sample rate)
+  - Peak amplitude normalized to 0.95 to avoid clipping while maximizing dynamic range
+  - Reference clips: best SNR clip per speaker saved for zero-shot voice cloning at inference
+
+DISK USAGE
+  Conda env:     6.7 GB
+  HF cache:      1.4 GB
+  Training data:  3.2 GB
+  Total:        ~11.3 GB (budget: 25 GB, headroom: ~14 GB)
+
+PIPELINE PERFORMANCE
+  Time elapsed: 575s (9.6 minutes)
+  Processing rate: ~14 clips/second
+  Network: downloaded 41 parquet shards (~18 GB) sequentially, deleted after processing
+
+STATUS: ALL 6 STEPS COMPLETE
+==============================================================

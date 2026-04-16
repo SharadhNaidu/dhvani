@@ -1,0 +1,66 @@
+==============================================================
+PART 4 SUMMARY — Full LoRA Training Run
+Date: 2026-04-16
+==============================================================
+
+TRAINING COMPLETED
+  Total steps: 3500 / 3500
+  Early stopped: NO
+  Chunked execution: 18 chunks of 200 steps (last: 100 steps)
+  Total wall time: ~2.5 hours
+
+LOSS TRAJECTORY
+  Val loss:  0.6529 (step 500) -> 0.5858 (step 3500, best)
+  Train avg: 0.6640 (first 50) -> 0.6731 (last 50)
+  Val improved steadily: 0.6529 -> 0.6496 -> 0.6469 -> 0.5888 -> 0.5858
+
+BEST CHECKPOINT
+  Step: 3500
+  Val loss: 0.5858
+  Saved to: checkpoints/best_lora/
+
+HYPERPARAMETERS (unchanged from Part 3 dry run)
+  BS=4, grad_accum=8, eff_BS=32
+  LR=7.5e-5, cosine schedule, 100-step warmup
+  LoRA r=16, alpha=32, dropout=0.05
+  6 target modules x 22 blocks = 132 LoRA adapters
+  5,046,272 trainable params (1.47% of 342M)
+
+PERFORMANCE
+  Avg time/step: ~2.34s
+  VRAM peak: 7.11 GB (13 GB headroom)
+  No OOM, no NaN, no divergence
+
+TEST GENERATION
+  Text: ನಮಸ್ಕಾರ, ನಾನು ಕನ್ನಡದಲ್ಲಿ ಮಾತನಾಡುತ್ತಿದ್ದೇನೆ. ಈ ಮಾದರಿ ಧ್ವನಿ ಹೇಗಿದೆ?
+  Reference: Mysore district female speaker
+  Output: outputs/finetuned_kannada_test.wav (5.59s, 524 KB)
+  Baseline comparison: baseline_kannada.wav (2.67s, 125 KB)
+
+FILES CREATED / MODIFIED
+  ./kannada_tts/scripts/train.py              Chunked training script with resume
+  ./kannada_tts/scripts/generate_finetuned.py Inference with LoRA merge
+  ./kannada_tts/scripts/part4_summary.txt     This file
+  ./kannada_tts/checkpoints/best_lora/        Best LoRA adapter (step 3500)
+  ./kannada_tts/checkpoints/chunk_step_3500/  Final checkpoint with optimizer state
+  ./kannada_tts/checkpoints/training_metrics.jsonl  Per-step metrics
+  ./kannada_tts/checkpoints/training_report.txt     Human-readable report
+  ./kannada_tts/outputs/finetuned_kannada_test.wav  Test generation output
+
+DISK USAGE
+  Project total: 3.3 GB
+  Checkpoints: 60 MB
+  Budget remaining: ~27 GB
+
+DECISIONS MADE
+  - Kept batch_size=4 (did not attempt 6 due to chunked approach overhead)
+  - Chunked training into 200-step segments to fit 10-min bash timeout
+  - Validation every 500 steps with 50 batch limit (~200 samples)
+  - Scheduler continuity: step-forward approach on resume
+  - Optimizer state saved/loaded across chunks for training continuity
+  - Best checkpoint = final step (3500) — val loss improved to the end
+  - Merged model not saved separately (20MB LoRA adapter sufficient, saves disk)
+  - LoRA merge done at inference time via merge_and_unload()
+
+STATUS: ALL STEPS COMPLETE
+==============================================================

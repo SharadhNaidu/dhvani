@@ -1,0 +1,78 @@
+==============================================================
+PART 5 SUMMARY — Inference Pipeline + Dialect Cloning Demo
+Date: 2026-04-16
+==============================================================
+
+STEP 1: INFERENCE ENGINE (infer.py)
+  CLI script with arguments:
+    --text          Kannada text to synthesize
+    --district      Auto-select best reference from that district
+    --reference_audio   Custom reference WAV path
+    --reference_text    Transcript of reference audio
+    --output        Output WAV path
+  Features:
+    - Loads IndicF5 base + merges LoRA from best_lora/
+    - Auto-selects speaker with most training clips per district
+    - Reports duration, generation time, real-time factor
+
+STEP 2: DIALECT SAMPLES
+  Generated: 39 WAV files (13 districts x 3 sentences)
+  Sentences:
+    1 (formal): ಕರ್ನಾಟಕ ರಾಜ್ಯದ ಎಲ್ಲಾ ಜಿಲ್ಲೆಗಳಲ್ಲಿ...
+    2 (conversational): ನೀವು ಊಟ ಮಾಡಿದ್ದೀರಾ?...
+    3 (narrative): ಒಂದು ಸಮಯದಲ್ಲಿ, ಮೈಸೂರಿನ ಅರಮಾನೆಯಲ್ಲಿ...
+  Output: outputs/dialects/{District}_{1,2,3}.wav
+  Total audio: 261.2s (4.4 min)
+  Avg duration per sample: 6.70s
+  Avg real-time factor: ~1.0x
+  Generation time: ~4.2 min total (2 batches)
+
+STEP 3: GENERATION REPORT
+  File: outputs/generation_report.txt
+  Per-file stats: district, sentence type, duration, size, speaker
+  All 13 districts covered with reference speakers listed
+
+STEP 4: GRADIO DEMO (demo.py)
+  Installed gradio 6.12.0 (fixed huggingface-hub compatibility)
+  Features:
+    - Text input for Kannada text
+    - District dropdown (13 districts)
+    - Custom audio upload with transcript field
+    - Audio player for output
+    - Example sentences
+  Launch: python kannada_tts/scripts/demo.py
+
+STEP 5: PROJECT DOCUMENTATION
+  PROJECT_README.md: Full project documentation
+    - Overview, architecture, quick start examples
+    - District table with training clip counts
+    - Training details, file structure, requirements
+    - Limitations and future work
+
+FILES CREATED
+  ./kannada_tts/scripts/infer.py              Inference CLI
+  ./kannada_tts/scripts/demo.py               Gradio demo
+  ./kannada_tts/scripts/generate_dialects.py  Batch dialect generation
+  ./kannada_tts/scripts/build_report.py       Report builder
+  ./kannada_tts/scripts/part5_summary.txt     This file
+  ./kannada_tts/PROJECT_README.md             Project documentation
+  ./kannada_tts/outputs/dialects/             39 dialect WAV files
+  ./kannada_tts/outputs/generation_report.txt Combined report
+
+DISK USAGE
+  Project total: 3.3 GB
+  Outputs: 26 MB (41 WAV files)
+  Checkpoints: 60 MB
+  Data: 3.2 GB
+  Budget remaining: ~27 GB
+
+STATUS: ALL 5 STEPS COMPLETE
+==============================================================
+PROJECT COMPLETE — ALL 5 PARTS DELIVERED
+==============================================================
+  Part 1: Environment setup, baseline test
+  Part 2: Data pipeline (8,000 clips, 18.86 hours)
+  Part 3: LoRA training setup + 100-step dry run
+  Part 4: Full 3,500-step training (best val_loss: 0.5858)
+  Part 5: Inference pipeline, 39 dialect samples, Gradio demo, docs
+==============================================================

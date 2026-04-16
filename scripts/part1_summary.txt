@@ -1,0 +1,82 @@
+==============================================================
+PART 1 SUMMARY — Kannada TTS with IndicF5
+Date: 2026-04-16
+==============================================================
+
+ENVIRONMENT
+  GPU: NVIDIA A100-SXM4-40GB MIG 3g.20gb (20GB VRAM)
+  Python: 3.10.20 (conda env: kannada_tts)
+  CUDA: 11.8 (via PyTorch cu118, system nvcc 11.1)
+  OS: Linux 5.4.0-162-generic
+
+PACKAGE VERSIONS (pinned)
+  torch                 2.1.2+cu118
+  torchaudio            2.1.2+cu118
+  transformers          4.44.2
+  datasets              2.21.0
+  soundfile             0.12.1
+  librosa               0.10.2
+  huggingface-hub       0.24.7
+  peft                  0.12.0
+  accelerate            0.34.2
+  bitsandbytes          0.43.3
+  f5_tts                0.1.0
+  vocos                 0.1.0
+  einops                0.8.0
+  safetensors           0.4.5
+
+DECISIONS MADE
+  - Created conda env with Python 3.10 (IndicF5 requirement)
+  - Installed PyTorch 2.1.2+cu118 — works via CUDA forward compat on driver 470.199
+  - Installed f5_tts from GitHub (pip install git+https://github.com/ai4bharat/IndicF5.git)
+  - Loaded model weights manually via safetensors (not AutoModel) to avoid key name mismatch
+    between HF PreTrainedModel loading and torch.compile _orig_mod prefix
+  - Used MAR_F_HAPPY_00001.wav as reference audio (Marathi female speaker)
+  - Dataset config for Kannada is "Kannada" (capital K), splits: train, test
+
+INDICF5 MODEL STATS
+  Model size (safetensors): 1337.8 MB
+  VRAM after loading (model+vocoder): 2.62 GB
+  VRAM peak during inference: 2.67 GB
+  Architecture: DiT (dim=1024, depth=22, heads=16, ff_mult=2, text_dim=512, conv_layers=4)
+  Vocoder: Vocos (charactr/vocos-mel-24khz)
+  Output sample rate: 24000 Hz
+
+BASELINE GENERATION
+  Input text: ಕನ್ನಡ ನಾಡಿನ ಸಂಸ್ಕೃತಿ ಬಹಳ ಶ್ರೀಮಂತವಾಗಿದೆ.
+  Reference audio: MAR_F_HAPPY_00001.wav (4.85s, 48kHz, Marathi female)
+  Output: ./kannada_tts/outputs/baseline_kannada.wav (2.67s, 24kHz)
+
+INDICVOICES-R KANNADA DATASET STATS
+  Total samples: 256,618
+  Estimated total hours: ~653h
+  Duration (200-sample probe): avg=9.16s, min=1.09s, max=22.34s
+  Districts (8): Bangalore Rural, Bidar, Davanagere, Kolar, Mysore, Shimoga, Tumkur, Udupi
+  States: Karnataka
+  Areas: Rural, Urban
+  Unique speakers (in 200 samples): 37
+  Genders: Female, Male
+  Age groups: 18-30, 30-45, 45-60, 60+
+  SNR: avg=57.4, min=26.5, max=74.4
+  C50: avg=54.8, min=33.6, max=59.9
+  Metadata fields: speaker_id, district, state, gender, age_group, snr, c50,
+    area, duration, text, verbatim, normalized, scenario, task_name,
+    job_type, qualification, occupation, speaking_rate,
+    utterance_pitch_mean, utterance_pitch_std, cer
+
+DISK USAGE
+  Conda env: 6.7 GB
+  HF cache: 1.4 GB
+  Working dir: 172 KB
+  Total: ~8.3 GB (limit: 30 GB)
+
+DIRECTORY STRUCTURE
+  ./kannada_tts/
+    data/          — for processed training data (Part 2+)
+    cache/         — for intermediate caches
+    checkpoints/   — for fine-tuned model checkpoints
+    outputs/       — baseline_kannada.wav saved here
+    scripts/       — this summary + generation script
+
+STATUS: ALL 5 STEPS COMPLETE
+==============================================================

@@ -1,0 +1,90 @@
+==============================================================
+INDICF5 / F5-TTS MODEL ARCHITECTURE ANALYSIS
+==============================================================
+
+OVERALL ARCHITECTURE (CFM + DiT):
+  CFM (Conditional Flow Matching) wrapper:
+    - mel_spec: MelSpec module (vocos backend)
+    - transformer: DiT (the trainable backbone)
+    - frac_lengths_mask: (0.7, 1.0) — randomly masks 70-100% of mel for infilling training
+    - audio_drop_prob: 0.3 — classifier-free guidance for audio condition
+    - cond_drop_prob: 0.2 — classifier-free guidance for text
+
+DiT ARCHITECTURE:
+  - time_embed: TimestepEmbedding (SinusPositionEmbedding -> MLP [256->1024->1024])
+  - text_embed: TextEmbedding (nn.Embedding[2546,512] + 4x ConvNeXtV2Block[512,1024])
+  - input_embed: InputEmbedding (Linear[mel*2+text, dim] + ConvPositionEmbedding)
+  - rotary_embed: RotaryEmbedding(dim_head=64)
+  - transformer_blocks: 22x DiTBlock (see below)
+  - norm_out: AdaLayerNormZero_Final (Linear[1024,2048])
+  - proj_out: Linear(1024, 100)  — projects back to mel_dim
+
+DiTBlock (x22):
+  - attn_norm: AdaLayerNormZero (Linear[1024, 6144] — produces 6 modulation params)
+  - attn: Attention
+      to_q: Linear(1024, 1024)   <-- LoRA TARGET
+      to_k: Linear(1024, 1024)   <-- LoRA TARGET
+      to_v: Linear(1024, 1024)   <-- LoRA TARGET
+      to_out.0: Linear(1024, 1024) <-- LoRA TARGET
+  - ff_norm: LayerNorm(1024)
+  - ff: FeedForward
+      ff.0.0: Linear(1024, 2048)  <-- LoRA TARGET (project_in)
+      ff.2: Linear(2048, 1024)    <-- LoRA TARGET (project_out)
+
+TOTAL DiT PARAMS: 337,096,804 (~337M)
+
+LORA TARGET MODULES (per block):
+  attn.to_q:     1024x1024 = 1,048,576
+  attn.to_k:     1024x1024 = 1,048,576
+  attn.to_v:     1024x1024 = 1,048,576
+  attn.to_out.0: 1024x1024 = 1,048,576
+  ff.ff.0.0:     1024x2048 = 2,097,152
+  ff.ff.2:       2048x1024 = 2,097,152
+  Per block total: 8,388,608 params targeted
+  22 blocks total: 184,549,376 params targeted (54.7% of model)
+
+  With LoRA r=16:
+    Per linear: r*(in+out) params = 16*(1024+1024)=32,768 for 1024x1024
+    Per FF layer: 16*(1024+2048)=49,152
+    Per block: 4*32,768 + 2*49,152 = 229,376
+    22 blocks: 5,046,272 trainable LoRA params (~5M, 1.5% of total)
+
+MEL SPECTROGRAM PARAMS (VERIFIED from f5_tts/model/modules.py):
+  n_fft = 1024
+  hop_length = 256
+  win_length = 1024
+  n_mel_channels = 100
+  target_sample_rate = 24000
+  mel_spec_type = "vocos"
+  Backend: torchaudio.transforms.MelSpectrogram(power=1, center=True, norm=None)
+  Post-processing: mel.clamp(min=1e-5).log()
+
+TEXT TOKENIZATION (from f5_tts/model/utils.py):
+  - Custom vocab from vocab.txt (vocab_size=2545)
+  - Character-level: each char mapped to index via vocab_char_map
+  - Text passed as list[str] to CFM, tokenized internally via list_str_to_idx()
+  - Padding value: -1 (shifted to 0 internally: text = text + 1)
+
+CFM TRAINING FORWARD PASS (from f5_tts/model/cfm.py):
+  1. mel inp → MelSpec if raw wav, else use as-is (shape: b,n,100)
+  2. Text tokenization (list[str] → int tensor via vocab_char_map)
+  3. Random frac_lengths for masking: U(0.7, 1.0)
+  4. rand_span_mask = random span covering frac_lengths of sequence
+  5. x1 = target mel, x0 = gaussian noise
+  6. time t ~ U(0,1)
+  7. phi = (1-t)*x0 + t*x1  (OT-CFM linear interpolation)
+  8. flow = x1 - x0  (target velocity)
+  9. cond = mel where NOT masked, zeros where masked
+  10. Classifier-free guidance drops: audio_drop_prob=0.3, cond_drop_prob=0.2
+  11. pred = transformer(x=phi, cond=cond, text=text, time=time, ...)
+  12. loss = MSE(pred, flow) only on masked region
+  Returns: (loss, cond, pred)
+
+TRAINING LOOP (from f5_tts/model/trainer.py):
+  - Uses Accelerator for distributed training
+  - Collate: pads mels, passes text as list[str]
+  - batch["mel"] shape: (B, n_mels, max_time) — needs permute(0,2,1) for CFM
+  - Optimizer: AdamW or bitsandbytes AdamW8bit
+  - Scheduler: Linear warmup + linear decay
+  - EMA model maintained separately
+==============================================================

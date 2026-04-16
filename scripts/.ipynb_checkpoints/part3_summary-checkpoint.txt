@@ -1,0 +1,58 @@
+==============================================================
+PART 3 SUMMARY — LoRA Fine-Tune Setup & Dry Run
+Date: 2026-04-16
+==============================================================
+
+CODEBASE ANALYSIS
+  Model: IndicF5 (CFM wrapper + DiT backbone)
+  DiT params: 337,096,804 (~337M)
+  Architecture: 22x DiTBlock, each with Attention + FeedForward
+  Key insight: CFM handles noise injection, interpolation, masking, loss internally
+  mel input shape: (B, T, n_mels) — requires permute(0,2,1) from dataloader output
+
+LORA CONFIGURATION
+  Rank (r): 16
+  Alpha: 32
+  Dropout: 0.05
+  Target modules: to_q, to_k, to_v, to_out.0, ff.ff.0.0, ff.ff.2
+  Modules per block: 6 (4 attention + 2 FFN)
+  Total target modules: 132 (6 per block x 22 blocks)
+  Trainable params: 5,046,272 (~5M, 1.47% of 342M total)
+
+DATASET CLASS
+  KannadaTTSDataset: loads WAV, computes mel on-the-fly
+  Mel params match IndicF5 exactly (vocos backend, power=1, center=True)
+  collate_fn: pads mels, passes text as list[str]
+  Train/val split: by speaker_id (90/10), no speaker leakage
+
+TRAINING SCRIPT
+  Optimizer: bitsandbytes AdamW8bit
+  LR: 7.5e-5 with cosine schedule + 100-step warmup
+  Batch size: 4, grad accumulation: 8, effective BS: 32
+  Mixed precision: bfloat16 via torch.cuda.amp.autocast
+  Gradient clipping: max norm 1.0
+  Checkpointing: LoRA adapters only, max 3 kept
+
+DRY RUN RESULTS (100 steps)
+  Loss range: 0.6 - 0.8 (normal CFM variance during warmup)
+  VRAM peak: 7.09 GB (of 20 GB available, 13 GB headroom)
+  Avg time/step: 2.26s
+  Estimated time for 3000 steps: 1.9 hours
+  Checkpoint size: 20 MB
+  Train samples: 7,174, Val samples: 826
+
+FILES CREATED
+  ./kannada_tts/scripts/dataset.py          Dataset class + collate_fn + train/val split
+  ./kannada_tts/scripts/train.py            Full training script with LoRA
+  ./kannada_tts/scripts/model_analysis.txt  Architecture analysis notes
+  ./kannada_tts/scripts/part3_summary.txt   This file
+
+DISK USAGE
+  Conda env:      6.7 GB
+  HF cache:       1.4 GB
+  Training data:  3.2 GB
+  Checkpoints:    20 MB
+  Total:         ~11.3 GB (budget: 30 GB, headroom: ~19 GB)
+
+STATUS: ALL 4 STEPS COMPLETE
+==============================================================

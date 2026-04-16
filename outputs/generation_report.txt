@@ -1,0 +1,84 @@
+================================================================================
+KANNADA TTS DIALECT GENERATION REPORT
+Date: 2026-04-16 20:52
+================================================================================
+
+Total files generated: 39
+Districts covered: 13
+
+SENTENCES:
+  1 (formal):          ಕರ್ನಾಟಕ ರಾಜ್ಯದ ಎಲ್ಲಾ ಜಿಲ್ಲೆಗಳಲ್ಲಿ ವಿಭಿನ್ನ ಉಪಭಾಷೆಗಳನ್ನು ಮಾತನಾಡಲಾಗುತ್ತದೆ.
+  2 (conversational):  ನೀವು ಊಟ ಮಾಡಿದ್ದೀರಾ? ನಾನು ಈಗ ಅಡುಗೆ ಮಾಡುತ್ತಿದ್ದೇನೆ, ಬನ್ನಿ ಒಟ್ಟಿಗೆ ತಿನ್ನೋಣ.
+  3 (narrative):       ಒಂದು ಸಮಯದಲ್ಲಿ, ಮೈಸೂರಿನ ಅರಮಾನೆಯಲ್ಲಿ ಒಬ್ಬ ರಾಜ ವಾಸಿಸುತ್ತಿದ್ದ.
+
+PER-FILE RESULTS:
+File                                District             Type             Duration     Size Speaker
+--------------------------------------------------------------------------------------------------------------
+Bangalore_Rural_1.wav               Bangalore Rural      formal              4.66s  437.1KB S4259400300332238
+Bangalore_Rural_2.wav               Bangalore Rural      conversational      4.49s  421.1KB S4259400300332238
+Bangalore_Rural_3.wav               Bangalore Rural      narrative           3.70s  347.1KB S4259400300332238
+Bangalore_Urban_1.wav               Bangalore Urban      formal              5.96s  559.1KB S4259009400392560
+Bangalore_Urban_2.wav               Bangalore Urban      conversational      5.75s  539.1KB S4259009400392560
+Bangalore_Urban_3.wav               Bangalore Urban      narrative           4.73s  443.1KB S4259009400392560
+Bidar_1.wav                         Bidar                formal              7.45s  698.1KB S4258620200387989
+Bidar_2.wav                         Bidar                conversational      7.19s  674.1KB S4258620200387989
+Bidar_3.wav                         Bidar                narrative           5.91s  554.1KB S4258620200387989
+Chamarajanagar_1.wav                Chamarajanagar       formal              6.05s  567.1KB S4258142200337468
+Chamarajanagar_2.wav                Chamarajanagar       conversational      5.83s  547.1KB S4258142200337468
+Chamarajanagar_3.wav                Chamarajanagar       narrative           4.80s  450.1KB S4258142200337468
+Chikkaballapur_1.wav                Chikkaballapur       formal              6.71s  629.1KB S4257534600329803
+Chikkaballapur_2.wav                Chikkaballapur       conversational      6.47s  607.1KB S4257534600329803
+Chikkaballapur_3.wav                Chikkaballapur       narrative           5.32s  499.1KB S4257534600329803
+Chitradurga_1.wav                   Chitradurga          formal              6.05s  567.1KB S4258547300391871
+Chitradurga_2.wav                   Chitradurga          conversational      5.83s  547.1KB S4258547300391871
+Chitradurga_3.wav                   Chitradurga          narrative           4.80s  450.1KB S4258547300391871
+Davanagere_1.wav                    Davanagere           formal              7.82s  733.1KB S4259349500355682
+Davanagere_2.wav                    Davanagere           conversational      7.54s  707.1KB S4259349500355682
+Davanagere_3.wav                    Davanagere           narrative           6.21s  582.1KB S4259349500355682
+Kolar_1.wav                         Kolar                formal              7.04s  660.1KB S4259823800386529
+Kolar_2.wav                         Kolar                conversational      6.79s  637.1KB S4259823800386529
+Kolar_3.wav                         Kolar                narrative           5.59s  524.1KB S4259823800386529
+Mandya_1.wav                        Mandya               formal             10.70s 1003.1KB S4257843200343585
+Mandya_2.wav                        Mandya               conversational     10.33s  968.1KB S4257843200343585
+Mandya_3.wav                        Mandya               narrative           8.49s  796.1KB S4257843200343585
+Mysore_1.wav                        Mysore               formal             14.31s 1342.1KB S4259290600360547
+Mysore_2.wav                        Mysore               conversational     13.81s 1295.1KB S4259290600360547
+Mysore_3.wav                        Mysore               narrative          11.36s 1065.1KB S4259290600360547
+Shimoga_1.wav                       Shimoga              formal              4.57s  428.1KB S4259080700391629
+Shimoga_2.wav                       Shimoga              conversational      4.41s  413.1KB S4259080700391629
+Shimoga_3.wav                       Shimoga              narrative           3.62s  339.1KB S4259080700391629
+Tumkur_1.wav                        Tumkur               formal              7.27s  682.1KB S4257379400337625
+Tumkur_2.wav                        Tumkur               conversational      7.02s  658.1KB S4257379400337625
+Tumkur_3.wav                        Tumkur               narrative           5.77s  541.1KB S4257379400337625
+Udupi_1.wav                         Udupi                formal              6.12s  574.1KB S4258841400308578
+Udupi_2.wav                         Udupi                conversational      5.91s  554.1KB S4258841400308578
+Udupi_3.wav                         Udupi                narrative           4.85s  455.1KB S4258841400308578
+--------------------------------------------------------------------------------------------------------------
+
+SUMMARY STATISTICS:
+  Average duration per sample: 6.70s
+  Total audio duration: 261.2s (4.4 min)
+  Total file size: 24495 KB (23.9 MB)
+
+REFERENCE SPEAKERS PER DISTRICT:
+  Bangalore Rural      S4259400300332238 (57 training clips)
+  Bangalore Urban      S4259009400392560 (60 training clips)
+  Bidar                S4258620200387989 (54 training clips)
+  Chamarajanagar       S4258142200337468 (39 training clips)
+  Chikkaballapur       S4257534600329803 (73 training clips)
+  Chitradurga          S4258547300391871 (52 training clips)
+  Davanagere           S4259349500355682 (77 training clips)
+  Kolar                S4259823800386529 (66 training clips)
+  Mandya               S4257843200343585 (23 training clips)
+  Mysore               S4259290600360547 (33 training clips)
+  Shimoga              S4259080700391629 (66 training clips)
+  Tumkur               S4257379400337625 (62 training clips)
+  Udupi                S4258841400308578 (23 training clips)
+
+NOTES:
+  - All 13 Kannada districts from the training data are represented
+  - Reference speaker per district: speaker with most training clips (most representative voice)
+  - Model: IndicF5 base + LoRA fine-tuned on 8,000 Kannada clips from IndicVoices-R
+  - Output: 24kHz WAV, mono
+
+================================================================================
