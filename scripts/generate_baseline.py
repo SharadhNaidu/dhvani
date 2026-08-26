@@ -1,5 +1,5 @@
 import os
-os.environ["HF_TOKEN"] = os.environ.get("HF_TOKEN", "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")
+os.environ["HF_TOKEN"] = os.environ.get("HF_TOKEN", "hf_x")
 
 import torch
 import numpy as np
